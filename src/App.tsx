@@ -564,7 +564,11 @@ export default function App() {
     enabled: address !== null,
     staleTime: 60_000,
     gcTime: 5 * 60_000,
-    retry: 1,
+    // No query-level retry: the data layer already retries 429/5xx/network
+    // failures with bounded backoff (rateLimit.ts). Retrying the whole
+    // report on top of that would only double the calls against a
+    // rate-limited free tier.
+    retry: 0,
   });
 
   const inputError =

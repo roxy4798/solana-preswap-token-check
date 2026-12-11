@@ -19,13 +19,13 @@
 //     anything is displayed. A response that fails validation is treated as
 //     an error, never rendered as numbers.
 //  4. Rate limiting: all fetches go through a serialized queue with a
-//     minimum gap (see rateLimit.ts); TanStack Query caches each token for
+//     minimum gap plus bounded 429/5xx backoff (see rateLimit.ts); TanStack Query caches each token for
 //     60s. No mock or fake data anywhere: if both sources fail, the caller
 //     gets a real error and the UI shows an honest error state.
 
 import Coingecko from "@coingecko/coingecko-typescript";
 import { z } from "zod";
-import { rateLimited } from "./rateLimit";
+import { rateLimitedFetch } from "./rateLimit";
 import type {
   PoolData,
   RecentTrade,
@@ -289,9 +289,17 @@ function parseReport(
   };
 }
 
-async function fetchJson(url: string): Promise<unknown> {
-  const res = await rateLimited(() =>
-    fetch(url, { headers: { Accept: "application/json" } }),
+async function fetchJson(
+  url: string,
+  backoffMs?: readonly number[],
+): Promise<unknown> {
+  // Serialized queue + bounded 429/5xx backoff (see rateLimit.ts): the
+  // keyless per-IP limit is ~10 calls/min, so a transient 429 should
+  // delay the verdict, not fail it.
+  const res = await rateLimitedFetch(
+    url,
+    { headers: { Accept: "application/json" } },
+    backoffMs,
   );
   if (!res.ok) {
     const err = new Error(`HTTP ${res.status} from ${url}`);
@@ -465,8 +473,11 @@ export async function fetchTokenReport(
       tokenJson.data.data.relationships?.top_pools?.data?.[0]?.id;
     if (topPoolId) {
       const poolAddress = topPoolId.replace("solana_", "");
+      // Trades are optional context: one short retry only, so a
+      // rate-limited trades call never holds the verdict hostage.
       const tradesRaw = await fetchJson(
         `${GT_BASE}/networks/${NETWORK}/pools/${poolAddress}/trades?trade_volume_in_usd_greater_than=10`,
+        [5_000],
       ).catch(() => null);
       const parsed = tradesRaw
         ? TradesResponseSchema.safeParse(tradesRaw)

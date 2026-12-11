@@ -42,7 +42,7 @@ CoinGecko data is the core of the product — every number on screen comes from 
 
 **Keyless fallback (verified live 2026-12-10):** CoinGecko's onchain endpoints return `401` without a key. The official CoinGecko Agent Skill documents the same: _"Keyless can't call /onchain (it returns 401), so use https://api.geckoterminal.com/api/v2 with the same path minus /onchain instead."_ So without a key the app automatically uses the public **GeckoTerminal API** — CoinGecko's own onchain data service, the same dataset, no key required. The UI always shows which source served the data.
 
-**Rate limits & caching:** all calls go through a serialized queue with a minimum 1.2s gap (`src/lib/rateLimit.ts`); TanStack Query caches each token for 60s (stale-while-revalidate, dedupe, retry). The free tier works fine; a key just raises the limits.
+**Rate limits & caching:** all calls go through a serialized queue with a minimum 1.2s gap, and transient 429/5xx/network failures are retried with bounded backoff (5s/15s/30s, honouring `Retry-After`) — the keyless GeckoTerminal limit is only ~10 calls/min per IP, so a rate-limit window delays the verdict instead of failing it (`src/lib/rateLimit.ts`, unit-tested). TanStack Query caches each token for 60s. The free tier works fine; a key just raises the limits.
 
 **Validation:** every API response is validated at runtime with Zod (`src/lib/coingecko.ts`) before anything is rendered. A response that fails validation is treated as an error — never displayed as numbers. **There is no mock or fake data anywhere in the app:** if the live services fail, the UI shows an honest error state.
 
@@ -133,7 +133,7 @@ npm run preview    # serves the production build
 | **Lightweight Charts**                                                            | Financial charting                                        | 30-day candlestick chart from live OHLCV                                                                                                                                       |
 | **Sentry** `@sentry/react`                                                        | Error tracking                                            | Crash/error reports when `VITE_SENTRY_DSN` is set; fully optional                                                                                                              |
 | **Biome**                                                                         | Linter + formatter                                        | `npm run lint` — consistent code style                                                                                                                                         |
-| **Vitest + Playwright**                                                           | Unit + E2E tests                                          | `npm test` (6 unit tests), `npm run test:e2e` (main flow vs live data)                                                                                                         |
+| **Vitest + Playwright**                                                           | Unit + E2E tests                                          | `npm test` (9 unit tests), `npm run test:e2e` (main flow vs live data)                                                                                                         |
 | **Solana Actions / Blinks**                                                       | Actions spec + dial.to Inspector                          | Bonus Blink endpoint for the same check                                                                                                                                        |
 
 ### Deliberately NOT used (with reasons)
@@ -147,12 +147,13 @@ npm run preview    # serves the production build
 ## Tests
 
 ```bash
-npm test        # Vitest unit tests (risk score, address validation, Jupiter math) — 6 tests
-npm run test:e2e # Playwright: home page, BONK verdict, TWO verdict, invalid-address error (live data)
-npm run lint    # Biome check
+npm test         # Vitest unit tests (risk score, address validation, Jupiter math, 429 backoff) — 9 tests
+npm run test:e2e # Playwright: home page, BONK verdict + checks + chart panel, TWO verdict, Wrapped SOL verdict, invalid-address error (live data, no mocks)
+npm run lint     # Biome check
+npm run screenshots # regenerate screenshots/ from the real app with live data (on demand, not CI)
 ```
 
-CI runs all of the above on every push (`.github/workflows/ci.yml`).
+CI runs lint, unit tests, build and the e2e suite on every push (`.github/workflows/ci.yml`). Screenshot capture is intentionally not in CI: it is an artifact generator that overwrites `screenshots/`, and running it alongside the tests doubled the live API calls from one runner IP past the keyless ~10 calls/min limit (HTTP 429). Every flow it captures is asserted in `e2e/check-flow.spec.ts`.
 
 ## Screenshots
 

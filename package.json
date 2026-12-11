@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "screenshots": "playwright test --config=playwright.screenshots.config.ts",
     "actions": "node server/blink-server.mjs"
   },
   "dependencies": {

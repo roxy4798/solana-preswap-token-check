@@ -13,7 +13,7 @@
 // or a `noRoute` result — never an invented price.
 
 import { z } from "zod";
-import { rateLimited } from "./rateLimit";
+import { rateLimitedFetch } from "./rateLimit";
 
 const JUPITER_QUOTE_URL = import.meta.env.DEV
   ? "/_jup/swap/v1/quote" // dev-server proxy (see vite.config.ts)
@@ -79,9 +79,9 @@ export async function fetchJupiterQuote(
       `${JUPITER_QUOTE_URL}?inputMint=${SOL_MINT}` +
       `&outputMint=${encodeURIComponent(tokenMint)}` +
       `&amount=${QUOTE_SOL_LAMPORTS}&slippageBps=50`;
-    const res = await rateLimited(() =>
-      fetch(url, { headers: { Accept: "application/json" } }),
-    );
+    const res = await rateLimitedFetch(url, {
+      headers: { Accept: "application/json" },
+    });
     if (!res.ok) {
       // Jupiter returns 400 with "No routes found" for unswappable tokens.
       if (res.status === 400) return { quote: null, noRoute: true, fetchedAt };
