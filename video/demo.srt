@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:12,144
+Every day, new Solana tokens appear, and people buy them from a link. Then they find out they cannot sell, or the creator printed more tokens and crashed the price.
+
+2
+00:00:12,144 --> 00:00:18,408
+Pre-Swap Token Check answers one question before you buy: is this token safe?
+
+3
+00:00:19,720 --> 00:00:26,416
+Paste any Solana token address. Or tap an example. Let's start with Wrapped SOL.
+
+4
+00:00:26,416 --> 00:00:35,968
+The verdict is Be Careful. Two things to know: the biggest pool is less than a day old, and the top ten wallets hold most of the supply.
+
+5
+00:00:35,968 --> 00:00:39,280
+Every number here is live, from CoinGecko.
+
+6
+00:00:50,920 --> 00:00:55,432
+Now a brand-new token. The verdict flips to Dangerous.
+
+7
+00:00:55,432 --> 00:01:03,016
+The pool is less than a day old, liquidity is tiny, and a handful of wallets control most of the supply.
+
+8
+00:01:03,016 --> 00:01:05,704
+The safest move is to walk away.
+
+9
+00:01:23,320 --> 00:01:31,696
+Let's try Bonk, a popular memecoin. The verdict is Be Careful. Some warning signs, but not a scam verdict.
+
+10
+00:01:31,696 --> 00:01:44,056
+The thirty-day chart comes live from CoinGecko. And Jupiter shows what one SOL actually buys. Here, the swap price matches the market price, so you would get a fair deal.
+
+11
+00:01:56,840 --> 00:02:01,784
+Everything runs on live CoinGecko data. No key needed to try it.
+
+12
+00:02:01,784 --> 00:02:08,360
+Wallet connect is optional and read-only. This app never swaps, and never moves money.
+
+13
+00:02:08,360 --> 00:02:12,152
+One paste. One verdict. Before you buy.
